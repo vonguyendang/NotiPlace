@@ -45,6 +45,8 @@ Tiện ích thanh menu (menu bar) giúp tùy chỉnh vị trí hiển thị thô
    make clean
    ```
 
-## Ghi chú nguồn gốc
+## Tác giả & Ghi nhận nguồn gốc
 
-Dự án này được tùy chỉnh từ mã nguồn gốc của **Wade Grimridge** ([notwadegrimridge/PingPlace](https://github.com/notwadegrimridge/PingPlace)), phát hành theo giấy phép **GNU General Public License v3.0** — xem chi tiết tại [LICENSE](LICENSE).
+- **Tác giả phát triển (NotiPlace):** **Dang Vo** ([vonguyendang/NotiPlace](https://github.com/vonguyendang/NotiPlace))
+- **Ghi nhận nguồn gốc:** Dự án được phát triển và mở rộng từ mã nguồn gốc **PingPlace** của tác giả **Wade Grimridge** ([notwadegrimridge/PingPlace](https://github.com/notwadegrimridge/PingPlace)).
+- **Giấy phép:** Phát hành theo **GNU General Public License v3.0** — xem chi tiết tại [LICENSE](LICENSE).
