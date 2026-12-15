@@ -1,34 +1,34 @@
 all: build
 
 build:
-	@mkdir -p PingPlace.app/Contents/MacOS
-	@mkdir -p PingPlace.app/Contents/Resources
-	@cp src/Info.plist PingPlace.app/Contents/
-	@cp src/assets/app-icon/icon.icns PingPlace.app/Contents/Resources/
-	@cp src/assets/menu-bar-icon/MenuBarIcon*.png PingPlace.app/Contents/Resources/
-	swiftc src/PingPlace.swift -o PingPlace.app/Contents/MacOS/PingPlace-x86_64 -O -parse-as-library -target x86_64-apple-macos15.0
-	swiftc src/PingPlace.swift -o PingPlace.app/Contents/MacOS/PingPlace-arm64 -O -parse-as-library -target arm64-apple-macos15.0
-	lipo -create -output PingPlace.app/Contents/MacOS/PingPlace PingPlace.app/Contents/MacOS/PingPlace-x86_64 PingPlace.app/Contents/MacOS/PingPlace-arm64
-	rm PingPlace.app/Contents/MacOS/PingPlace-x86_64 PingPlace.app/Contents/MacOS/PingPlace-arm64
-	codesign --entitlements src/PingPlace.entitlements -fvs - PingPlace.app
+	@mkdir -p NotiPlace.app/Contents/MacOS
+	@mkdir -p NotiPlace.app/Contents/Resources
+	@cp src/Info.plist NotiPlace.app/Contents/
+	@cp src/assets/app-icon/icon.icns NotiPlace.app/Contents/Resources/
+	@cp src/assets/menu-bar-icon/MenuBarIcon*.png NotiPlace.app/Contents/Resources/
+	swiftc src/NotiPlace.swift -o NotiPlace.app/Contents/MacOS/NotiPlace-x86_64 -O -parse-as-library -target x86_64-apple-macos15.0
+	swiftc src/NotiPlace.swift -o NotiPlace.app/Contents/MacOS/NotiPlace-arm64 -O -parse-as-library -target arm64-apple-macos15.0
+	lipo -create -output NotiPlace.app/Contents/MacOS/NotiPlace NotiPlace.app/Contents/MacOS/NotiPlace-x86_64 NotiPlace.app/Contents/MacOS/NotiPlace-arm64
+	rm NotiPlace.app/Contents/MacOS/NotiPlace-x86_64 NotiPlace.app/Contents/MacOS/NotiPlace-arm64
+	codesign --entitlements src/NotiPlace.entitlements -fvs - NotiPlace.app
 
 run:
-	@open PingPlace.app
+	@open NotiPlace.app
 
 install: build
-	@rm -rf /Applications/PingPlace.app
-	@cp -R PingPlace.app /Applications/PingPlace.app
-	@echo "Installed to /Applications/PingPlace.app"
+	@rm -rf /Applications/NotiPlace.app
+	@cp -R NotiPlace.app /Applications/NotiPlace.app
+	@echo "Installed to /Applications/NotiPlace.app"
 
 clean:
-	@rm -rf PingPlace.app PingPlace.app.tar.gz .build
+	@rm -rf NotiPlace.app NotiPlace.app.tar.gz .build
 
 test:
-	swift tests/PingPlaceTests.swift
-	swiftc src/PingPlace.swift -typecheck -parse-as-library -target x86_64-apple-macos15.0
-	swiftc src/PingPlace.swift -typecheck -parse-as-library -target arm64-apple-macos15.0
+	swift tests/NotiPlaceTests.swift
+	swiftc src/NotiPlace.swift -typecheck -parse-as-library -target x86_64-apple-macos15.0
+	swiftc src/NotiPlace.swift -typecheck -parse-as-library -target arm64-apple-macos15.0
 
 publish:
-	@tar --uid=0 --gid=0 -czf PingPlace.app.tar.gz PingPlace.app
-	@shasum -a 256 PingPlace.app.tar.gz | cut -d ' ' -f 1
+	@tar --uid=0 --gid=0 -czf NotiPlace.app.tar.gz NotiPlace.app
+	@shasum -a 256 NotiPlace.app.tar.gz | cut -d ' ' -f 1
 	@echo "don't forget to change the version number"

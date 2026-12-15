@@ -23,16 +23,16 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" src/Info.plist
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VERSION" src/Info.plist
 
-      - name: Build PingPlace.app
+      - name: Build NotiPlace.app
         run: make build
 
-      - name: Package PingPlace.app.zip & PingPlace.dmg
+      - name: Package NotiPlace.app.zip & NotiPlace.dmg
         run: |
-          ditto -c -k --sequesterRsrc --keepParent PingPlace.app PingPlace.app.zip
+          ditto -c -k --sequesterRsrc --keepParent NotiPlace.app NotiPlace.app.zip
           mkdir -p dmg_root
-          cp -R PingPlace.app dmg_root/
+          cp -R NotiPlace.app dmg_root/
           ln -s /Applications dmg_root/Applications
-          hdiutil create -volname "PingPlace" -srcfolder dmg_root -ov -format UDZO PingPlace.dmg
+          hdiutil create -volname "NotiPlace" -srcfolder dmg_root -ov -format UDZO NotiPlace.dmg
 
       - name: Generate release notes
         run: |
@@ -51,12 +51,12 @@ jobs:
           - **Thiết bị:** Universal Binary — chạy gốc (native) trên cả **Mac chip Intel (\`x86_64\`)** và **Mac chip Apple Silicon (\`arm64\` — M1, M2, M3, M4)**.
 
           ## Nên tải file nào?
-          - **\`PingPlace.dmg\`** *(Khuyên dùng cho người mới)*: Mở file \`.dmg\` và kéo **PingPlace.app** vào thư mục **Applications**.
-          - **\`PingPlace.app.zip\`**: Dành cho người dùng muốn giải nén trực tiếp hoặc dùng cho tính năng **Check for Updates…** tự động bên trong app.
+          - **\`NotiPlace.dmg\`** *(Khuyên dùng cho người mới)*: Mở file \`.dmg\` và kéo **NotiPlace.app** vào thư mục **Applications**.
+          - **\`NotiPlace.app.zip\`**: Dành cho người dùng muốn giải nén trực tiếp hoặc dùng cho tính năng **Check for Updates…** tự động bên trong app.
 
           ## Hướng dẫn cài đặt
-          1. Tải \`PingPlace.dmg\` (hoặc \`PingPlace.app.zip\`).
-          2. Đưa **PingPlace.app** vào thư mục \`/Applications\`.
+          1. Tải \`NotiPlace.dmg\` (hoặc \`NotiPlace.app.zip\`).
+          2. Đưa **NotiPlace.app** vào thư mục \`/Applications\`.
           3. Mở app và cấp quyền **Accessibility** tại **System Settings → Privacy & Security → Accessibility**.
           EOF
 
@@ -64,6 +64,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            PingPlace.dmg
-            PingPlace.app.zip
+            NotiPlace.dmg
+            NotiPlace.app.zip
           body_path: release_notes.md

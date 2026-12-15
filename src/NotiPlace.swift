@@ -36,7 +36,7 @@ private enum AppConstants {
     "AXNotificationCenterBanner", "AXNotificationCenterAlert",
     "AXNotificationCenterNotification", "AXNotificationCenterBannerWindow",
   ]
-  static let subsystem = "com.vonguyendang.PingPlace"
+  static let subsystem = "com.vonguyendang.NotiPlace"
 }
 
 enum PaddingPreset: String, CaseIterable {
@@ -189,7 +189,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
   private let logger = Logger.app
   private let logFileURL = FileManager.default.homeDirectoryForCurrentUser
-    .appendingPathComponent("Library/Logs/PingPlace.log")
+    .appendingPathComponent("Library/Logs/NotiPlace.log")
   private var isVietnamese: Bool {
     if let saved = UserDefaults.standard.string(forKey: "appLanguage") {
       return saved == "vi"
@@ -243,8 +243,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       isVietnamese ? "Cần cấp quyền Accessibility" : "Accessibility Permission Required"
     alert.informativeText =
       isVietnamese
-      ? "PingPlace cần quyền Accessibility để di chuyển thông báo.\n\nLưu ý: Nếu bạn vừa cập nhật app và thấy công tắc PingPlace vẫn đang Bật, hãy chọn PingPlace → bấm dấu (-) ở góc dưới để xóa, rồi mở lại app và bật lại."
-      : "PingPlace needs Accessibility permission to reposition notifications.\n\nNote: If you just updated the app and PingPlace is already toggled ON, select PingPlace → click (-) to remove it, then relaunch and enable it again."
+      ? "NotiPlace cần quyền Accessibility để di chuyển thông báo.\n\nLưu ý: Nếu bạn vừa cập nhật app và thấy công tắc NotiPlace vẫn đang Bật, hãy chọn NotiPlace → bấm dấu (-) ở góc dưới để xóa, rồi mở lại app và bật lại."
+      : "NotiPlace needs Accessibility permission to reposition notifications.\n\nNote: If you just updated the app and NotiPlace is already toggled ON, select NotiPlace → click (-) to remove it, then relaunch and enable it again."
     alert.addButton(withTitle: isVietnamese ? "Mở Cài đặt" : "Open Settings")
     alert.runModal()
     let options =
@@ -607,7 +607,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   }
 
   @objc private func sendTestNotification() {
-    let title = "PingPlace"
+    let title = "NotiPlace"
     let body = isVietnamese ? "Thông báo thử nghiệm tại vị trí đã chọn." : "Test notification at selected position."
     let task = Process()
     task.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
@@ -659,7 +659,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         if latestVersion.compare(currentVersion, options: .numeric) == .orderedDescending {
           let assets = json["assets"] as? [[String: Any]] ?? []
-          let zipAsset = assets.first { ($0["name"] as? String) == "PingPlace.app.zip" }
+          let zipAsset = assets.first { ($0["name"] as? String) == "NotiPlace.app.zip" }
           let downloadURLString =
             (zipAsset?["browser_download_url"] as? String)
             ?? (json["html_url"] as? String)
@@ -684,7 +684,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         } else if !silent {
           self.showUpdateAlert(
             title: "You're Up to Date",
-            message: "PingPlace v\(currentVersion) is the latest version.")
+            message: "NotiPlace v\(currentVersion) is the latest version.")
         }
       }
     }.resume()
@@ -702,9 +702,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       guard let tempURL = tempURL else { return }
 
       let fm = FileManager.default
-      let workDir = fm.temporaryDirectory.appendingPathComponent("PingPlaceUpdate-\(UUID().uuidString)")
+      let workDir = fm.temporaryDirectory.appendingPathComponent("NotiPlaceUpdate-\(UUID().uuidString)")
       try? fm.createDirectory(at: workDir, withIntermediateDirectories: true)
-      let zipPath = workDir.appendingPathComponent("PingPlace.app.zip")
+      let zipPath = workDir.appendingPathComponent("NotiPlace.app.zip")
       try? fm.moveItem(at: tempURL, to: zipPath)
 
       let unzip = Process()
@@ -713,17 +713,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       try? unzip.run()
       unzip.waitUntilExit()
 
-      let newApp = workDir.appendingPathComponent("PingPlace.app")
+      let newApp = workDir.appendingPathComponent("NotiPlace.app")
       let currentApp = Bundle.main.bundleURL
 
       guard unzip.terminationStatus == 0, fm.fileExists(atPath: newApp.path) else {
         DispatchQueue.main.async {
-          self.showUpdateAlert(title: "Update Failed", message: "Could not extract PingPlace.app.")
+          self.showUpdateAlert(title: "Update Failed", message: "Could not extract NotiPlace.app.")
         }
         return
       }
 
-      let bundleID = Bundle.main.bundleIdentifier ?? "com.vonguyendang.PingPlace"
+      let bundleID = Bundle.main.bundleIdentifier ?? "com.vonguyendang.NotiPlace"
       let script = """
         sleep 1
         rm -rf "\(currentApp.path)"
@@ -782,7 +782,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   @objc private func hideIcon() {
     let alert = NSAlert()
     alert.messageText = "Hide Menu Bar Icon"
-    alert.informativeText = "The menu bar icon will be hidden. Launch PingPlace again to show it."
+    alert.informativeText = "The menu bar icon will be hidden. Launch NotiPlace again to show it."
     alert.addButton(withTitle: "Hide Icon")
     alert.addButton(withTitle: "Cancel")
     guard alert.runModal() == .alertFirstButtonReturn else { return }
@@ -812,7 +812,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let win = NSWindow(
       contentRect: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight),
       styleMask: [.titled, .closable], backing: .buffered, defer: false)
-    win.title = "About PingPlace"
+    win.title = "About NotiPlace"
     win.center()
     win.delegate = self
 
@@ -850,7 +850,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
       (
         {
-          let f = NSTextField(labelWithString: "PingPlace")
+          let f = NSTextField(labelWithString: "NotiPlace")
           f.alignment = .center
           f.font = .boldSystemFont(ofSize: 16)
           return f
@@ -974,7 +974,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 }
 
 @main
-enum PingPlaceMain {
+enum NotiPlaceMain {
   static func main() {
     let app = NSApplication.shared
     let delegate = AppDelegate()

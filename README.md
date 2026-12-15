@@ -1,4 +1,4 @@
-# PingPlace
+# NotiPlace
 
 Tiện ích thanh menu (menu bar) giúp tùy chỉnh vị trí hiển thị thông báo trên macOS.
 
@@ -33,10 +33,10 @@ Tiện ích thanh menu (menu bar) giúp tùy chỉnh vị trí hiển thị thô
 
 3. Cấp quyền **Accessibility**:
    - Mở **System Settings → Privacy & Security → Accessibility**
-   - Bật quyền cho **PingPlace**
-   - *(Nếu tải `.dmg` từ GitHub Releases và gặp cảnh báo Gatekeeper lần đầu, vào **System Settings → Privacy & Security → Open Anyway** hoặc chạy `xattr -cr /Applications/PingPlace.app`.)*
+   - Bật quyền cho **NotiPlace**
+   - *(Nếu tải `.dmg` từ GitHub Releases và gặp cảnh báo Gatekeeper lần đầu, vào **System Settings → Privacy & Security → Open Anyway** hoặc chạy `xattr -cr /Applications/NotiPlace.app`.)*
 
-4. Nhấn vào biểu tượng PingPlace trên thanh menu để chọn vị trí hiển thị thông báo mong muốn.
+4. Nhấn vào biểu tượng NotiPlace trên thanh menu để chọn vị trí hiển thị thông báo mong muốn.
 
 5. *(Tùy chọn)* Chạy unit test hoặc xóa file build tạm:
 
