@@ -39,6 +39,24 @@ private enum AppConstants {
   static let subsystem = "com.grimridge.PingPlace"
 }
 
+enum PaddingPreset: String, CaseIterable {
+  case compact, normal, wide
+  var dockPadding: CGFloat {
+    switch self {
+    case .compact: return 10
+    case .normal: return 30
+    case .wide: return 56
+    }
+  }
+  func title(vi: Bool) -> String {
+    switch self {
+    case .compact: return vi ? "Gọn (10px)" : "Compact (10px)"
+    case .normal: return vi ? "Mặc định (30px)" : "Default (30px)"
+    case .wide: return vi ? "Rộng (56px)" : "Wide (56px)"
+    }
+  }
+}
+
 private enum DefaultsKey {
   static let menuBarIconHidden = "isMenuBarIconHidden"
   static let notificationPosition = "notificationPosition"
@@ -172,6 +190,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   private let logger = Logger.app
   private let logFileURL = FileManager.default.homeDirectoryForCurrentUser
     .appendingPathComponent("Library/Logs/PingPlace.log")
+  private var isVietnamese: Bool {
+    if let saved = UserDefaults.standard.string(forKey: "appLanguage") {
+      return saved == "vi"
+    }
+    return Locale.preferredLanguages.first?.hasPrefix("vi") ?? false
+  }
+
+  private var currentPadding: PaddingPreset {
+    get {
+      PaddingPreset(rawValue: UserDefaults.standard.string(forKey: "paddingPreset") ?? "") ?? .normal
+    }
+    set {
+      UserDefaults.standard.set(newValue.rawValue, forKey: "paddingPreset")
+      statusItem?.menu = buildMenu()
+    }
+  }
+
   private var isIconHidden = UserDefaults.standard.bool(forKey: DefaultsKey.menuBarIconHidden)
   private var isDebugLoggingEnabled: Bool {
     UserDefaults.standard.bool(forKey: DefaultsKey.debugLoggingEnabled)
@@ -443,7 +478,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     let bannerLocalY = max(0, bannerFrame.minY - windowFrame.minY)
     let bottomDockHeight = max(0, visibleFrame.minY - screenFrame.minY)
-    let bottomMargin = bottomDockHeight + AppConstants.dockPadding
+    let bottomMargin = bottomDockHeight + currentPadding.dockPadding
     let y: CGFloat
     switch currentPosition {
     case .topLeft, .topMiddle, .topRight:
@@ -499,11 +534,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     menu.addItem(.separator())
     let loginItem = NSMenuItem(
-      title: "Launch at Login", action: #selector(toggleLoginItem(_:)), keyEquivalent: "")
+      title: isVietnamese ? "Mở cùng macOS" : "Launch at Login",
+      action: #selector(toggleLoginItem(_:)), keyEquivalent: "")
     loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
     menu.addItem(loginItem)
+
+    let paddingMenuItem = NSMenuItem(
+      title: isVietnamese ? "Khoảng cách lề" : "Bottom Margin", action: nil, keyEquivalent: "")
+    let paddingSub = NSMenu()
+    for preset in PaddingPreset.allCases {
+      let pItem = NSMenuItem(
+        title: preset.title(vi: isVietnamese), action: #selector(selectPadding(_:)),
+        keyEquivalent: "")
+      pItem.representedObject = preset
+      pItem.state = preset == currentPadding ? .on : .off
+      paddingSub.addItem(pItem)
+    }
+    paddingMenuItem.submenu = paddingSub
+    menu.addItem(paddingMenuItem)
+
+    let langItem = NSMenuItem(
+      title: isVietnamese ? "Ngôn ngữ: Tiếng Việt" : "Language: English",
+      action: #selector(toggleLanguage), keyEquivalent: "")
+    menu.addItem(langItem)
+
     menu.addItem(
-      NSMenuItem(title: "Hide Menu Bar Icon", action: #selector(hideIcon), keyEquivalent: ""))
+      NSMenuItem(
+        title: isVietnamese ? "Ẩn biểu tượng Menu Bar" : "Hide Menu Bar Icon",
+        action: #selector(hideIcon), keyEquivalent: ""))
     menu.addItem(.separator())
 
     let donate = NSMenuItem(title: "Donate", action: nil, keyEquivalent: "")
@@ -529,6 +587,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     menu.addItem(
       NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q"))
     return menu
+  }
+
+  @objc private func selectPadding(_ sender: NSMenuItem) {
+    guard let preset = sender.representedObject as? PaddingPreset else { return }
+    currentPadding = preset
+  }
+
+  @objc private func toggleLanguage() {
+    UserDefaults.standard.set(isVietnamese ? "en" : "vi", forKey: "appLanguage")
+    statusItem?.menu = buildMenu()
   }
 
   @objc private func checkForUpdatesMenu() {
