@@ -1,36 +1,45 @@
 # PingPlace
 
-Control notification position on macOS.
+Tiện ích thanh menu (menu bar) giúp tùy chỉnh vị trí hiển thị thông báo trên macOS.
 
-<img width="512" height="170" src="https://github.com/user-attachments/assets/267f33d0-506f-4251-8a25-34d7014146cf" />
+## Tính năng
 
-As seen in [Lifehacker](https://lifehacker.com/tech/change-where-macos-notifications-show-up)
+- Chạy gọn nhẹ trên thanh menu (`LSUIElement`), không chiếm Dock.
+- Tùy chọn **8 vị trí** hiển thị thông báo trên màn hình (mặc định: Top Middle).
+- Hỗ trợ Universal Binary cho cả **Intel (`x86_64`)** và **Apple Silicon (`arm64`)**.
 
-## Installation
+## Yêu cầu hệ thống
 
-```bash
-brew install notwadegrimridge/brew/pingplace
-```
+- **macOS 15.0 (Sequoia)** trở lên.
+- **Quyền Accessibility** (để phát hiện và di chuyển banner thông báo).
+- **Xcode Command Line Tools** (`swiftc`, `lipo`, `codesign`) để build từ mã nguồn.
 
-## Usage
+## Cài đặt & Sử dụng
 
-The app needs accessibility permissions to work. It lives in the menu bar. You can set notifications to appear in 8 positions, Top Middle being the default.
+2. Cài đặt vào `/Applications` (tự động build):
 
-## Requirements
+   ```bash
+   make install
+   ```
 
-- macOS 26.4.1 or later
-- Accessibility permissions
+   Hoặc chỉ build và chạy thử tại chỗ:
 
-## Support
+   ```bash
+   make build && make run
+   ```
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/wadegrimridge)
-<a href="https://www.buymeacoffee.com/wadegrimridge" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 41px !important;width: 174px !important;"></a>
+3. Cấp quyền **Accessibility**:
+   - Mở **System Settings → Privacy & Security → Accessibility**
+   - Bật quyền cho **PingPlace**
 
-Follow [@WadeGrimridge](https://x.com/WadeGrimridge) on X
+4. Nhấn vào biểu tượng PingPlace trên thanh menu để chọn vị trí hiển thị thông báo mong muốn.
 
-## License
+5. *(Tùy chọn)* Xóa file build tạm:
 
-Copyright © 2026 Wade Grimridge.
+   ```bash
+   make clean
+   ```
 
-This project is licensed under the GNU General Public License v3.0.
-See [LICENSE](LICENSE).
+## Ghi chú nguồn gốc
+
+Dự án này được tùy chỉnh từ mã nguồn gốc của **Wade Grimridge** ([notwadegrimridge/PingPlace](https://github.com/notwadegrimridge/PingPlace)), phát hành theo giấy phép **GNU General Public License v3.0** — xem chi tiết tại [LICENSE](LICENSE).

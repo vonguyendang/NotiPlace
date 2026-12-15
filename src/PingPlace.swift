@@ -441,15 +441,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       x = 0
     }
 
-    let dockSize = screenFrame.height - visibleFrame.height
+    let bannerLocalY = max(0, bannerFrame.minY - windowFrame.minY)
+    let bottomDockHeight = max(0, visibleFrame.minY - screenFrame.minY)
+    let bottomMargin = bottomDockHeight + AppConstants.dockPadding
     let y: CGFloat
     switch currentPosition {
     case .topLeft, .topMiddle, .topRight:
       y = 0
     case .middleLeft, .deadCenter, .middleRight:
-      y = (windowFrame.height - bannerFrame.height) / 2 - dockSize - AppConstants.dockPadding
+      y = (screenFrame.height - bannerFrame.height) / 2 - bannerLocalY
     case .bottomLeft, .bottomMiddle, .bottomRight:
-      y = windowFrame.height - bannerFrame.height - dockSize - AppConstants.dockPadding
+      y = screenFrame.height - bottomMargin - bannerLocalY - bannerFrame.height
     }
 
     debug(
@@ -499,10 +501,128 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     donate.submenu = dm
     menu.addItem(donate)
 
+    menu.addItem(
+      NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: ""))
     menu.addItem(NSMenuItem(title: "About", action: #selector(showAbout), keyEquivalent: ""))
     menu.addItem(
       NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: ""))
     return menu
+  }
+
+  @objc private func checkForUpdates() {
+    let url = URL(string: "https://api.github.com/repos/vonguyendang/PingPlace/releases/latest")!
+    var request = URLRequest(url: url)
+    request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+
+    URLSession.shared.dataTask(with: request) { [weak self] data, _, error in
+      DispatchQueue.main.async {
+        guard let self = self else { return }
+        if let error = error {
+          self.showUpdateAlert(title: "Update Check Failed", message: error.localizedDescription)
+          return
+        }
+        guard let data = data,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let tagName = json["tag_name"] as? String
+        else {
+          self.showUpdateAlert(title: "Update Check Failed", message: "Could not parse release info.")
+          return
+        }
+
+        let latestVersion = tagName.hasPrefix("v") ? String(tagName.dropFirst()) : tagName
+        let currentVersion =
+          Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
+
+        if latestVersion.compare(currentVersion, options: .numeric) == .orderedDescending {
+          let assets = json["assets"] as? [[String: Any]] ?? []
+          let zipAsset = assets.first { ($0["name"] as? String) == "PingPlace.app.zip" }
+          let downloadURLString =
+            (zipAsset?["browser_download_url"] as? String)
+            ?? (json["html_url"] as? String)
+            ?? "https://github.com/vonguyendang/PingPlace/releases/latest"
+
+          let alert = NSAlert()
+          alert.messageText = "Update Available: v\(latestVersion)"
+          alert.informativeText =
+            "You are currently running v\(currentVersion). Would you like to download and install the update?"
+          alert.addButton(withTitle: "Update & Restart")
+          alert.addButton(withTitle: "Later")
+
+          if alert.runModal() == .alertFirstButtonReturn,
+             let downloadURL = URL(string: downloadURLString)
+          {
+            if zipAsset != nil {
+              self.downloadAndInstallUpdate(from: downloadURL)
+            } else {
+              NSWorkspace.shared.open(downloadURL)
+            }
+          }
+        } else {
+          self.showUpdateAlert(
+            title: "You're Up to Date",
+            message: "PingPlace v\(currentVersion) is the latest version.")
+        }
+      }
+    }.resume()
+  }
+
+  private func downloadAndInstallUpdate(from url: URL) {
+    URLSession.shared.downloadTask(with: url) { [weak self] tempURL, _, error in
+      guard let self = self else { return }
+      if let error = error {
+        DispatchQueue.main.async {
+          self.showUpdateAlert(title: "Download Failed", message: error.localizedDescription)
+        }
+        return
+      }
+      guard let tempURL = tempURL else { return }
+
+      let fm = FileManager.default
+      let workDir = fm.temporaryDirectory.appendingPathComponent("PingPlaceUpdate-\(UUID().uuidString)")
+      try? fm.createDirectory(at: workDir, withIntermediateDirectories: true)
+      let zipPath = workDir.appendingPathComponent("PingPlace.app.zip")
+      try? fm.moveItem(at: tempURL, to: zipPath)
+
+      let unzip = Process()
+      unzip.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
+      unzip.arguments = ["-xk", zipPath.path, workDir.path]
+      try? unzip.run()
+      unzip.waitUntilExit()
+
+      let newApp = workDir.appendingPathComponent("PingPlace.app")
+      let currentApp = Bundle.main.bundleURL
+
+      guard unzip.terminationStatus == 0, fm.fileExists(atPath: newApp.path) else {
+        DispatchQueue.main.async {
+          self.showUpdateAlert(title: "Update Failed", message: "Could not extract PingPlace.app.")
+        }
+        return
+      }
+
+      let script = """
+        sleep 1
+        rm -rf "\(currentApp.path)"
+        mv "\(newApp.path)" "\(currentApp.path)"
+        open "\(currentApp.path)"
+        rm -rf "\(workDir.path)"
+        """
+      let updater = Process()
+      updater.executableURL = URL(fileURLWithPath: "/bin/sh")
+      updater.arguments = ["-c", script]
+      try? updater.run()
+
+      DispatchQueue.main.async {
+        NSApp.terminate(nil)
+      }
+    }.resume()
+  }
+
+  private func showUpdateAlert(title: String, message: String) {
+    let alert = NSAlert()
+    alert.messageText = title
+    alert.informativeText = message
+    alert.addButton(withTitle: "OK")
+    alert.runModal()
   }
 
   @objc private func selectPosition(_ sender: NSMenuItem) {
@@ -547,8 +667,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
   @objc private func openDonationLink(_ sender: NSMenuItem) {
     let urls = [
-      "Ko-fi": "https://ko-fi.com/wadegrimridge",
-      "Buy Me a Coffee": "https://www.buymeacoffee.com/wadegrimridge",
+      "Ko-fi": "https://ko-fi.com/vonguyendang",
+      "Buy Me a Coffee": "https://buymeacoffee.com/dangvo",
     ]
     if let url = urls[sender.title].flatMap(URL.init) { NSWorkspace.shared.open(url) }
   }
