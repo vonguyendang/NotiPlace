@@ -473,6 +473,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     statusItem?.menu = buildMenu()
   }
 
+  private func symbolName(for position: NotificationPosition) -> String {
+    switch position {
+    case .topLeft: return "arrow.up.left"
+    case .topMiddle: return "arrow.up"
+    case .topRight: return "arrow.up.right"
+    case .middleLeft: return "arrow.left"
+    case .deadCenter: return "circle"
+    case .middleRight: return "arrow.right"
+    case .bottomLeft: return "arrow.down.left"
+    case .bottomMiddle: return "arrow.down"
+    case .bottomRight: return "arrow.down.right"
+    }
+  }
+
   private func buildMenu() -> NSMenu {
     let menu = NSMenu()
     for pos in NotificationPosition.allCases {
@@ -480,6 +494,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         title: pos.displayName, action: #selector(selectPosition(_:)), keyEquivalent: "")
       item.representedObject = pos
       item.state = pos == currentPosition ? .on : .off
+      item.image = NSImage(systemSymbolName: symbolName(for: pos), accessibilityDescription: nil)
       menu.addItem(item)
     }
     menu.addItem(.separator())
@@ -501,11 +516,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     donate.submenu = dm
     menu.addItem(donate)
 
+    let version =
+      Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+    let versionItem = NSMenuItem(title: "Version \(version)", action: nil, keyEquivalent: "")
+    versionItem.isEnabled = false
+    menu.addItem(versionItem)
+
     menu.addItem(
       NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdatesMenu), keyEquivalent: ""))
     menu.addItem(NSMenuItem(title: "About", action: #selector(showAbout), keyEquivalent: ""))
+    menu.addItem(.separator())
     menu.addItem(
-      NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: ""))
+      NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q"))
     return menu
   }
 
