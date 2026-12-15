@@ -5,7 +5,10 @@ Tiện ích thanh menu (menu bar) giúp tùy chỉnh vị trí hiển thị thô
 ## Tính năng
 
 - Chạy gọn nhẹ trên thanh menu (`LSUIElement`), không chiếm Dock.
-- Tùy chọn **8 vị trí** hiển thị thông báo trên màn hình (mặc định: Top Middle).
+- Tùy chọn **9 vị trí** hiển thị thông báo trên màn hình (kèm icon trực quan, mặc định: Top Middle).
+- Tùy chỉnh **khoảng cách lề** (`Gọn 10px`, `Mặc định 30px`, `Rộng 56px`).
+- Hỗ trợ chuyển đổi nhanh **Tiếng Việt / English** (tự nhận diện theo ngôn ngữ macOS).
+- Tự động kiểm tra và cài đặt bản cập nhật mới từ **GitHub Releases** (**Check for Updates…**).
 - Hỗ trợ Universal Binary cho cả **Intel (`x86_64`)** và **Apple Silicon (`arm64`)**.
 
 ## Yêu cầu hệ thống
@@ -35,9 +38,10 @@ Tiện ích thanh menu (menu bar) giúp tùy chỉnh vị trí hiển thị thô
 
 4. Nhấn vào biểu tượng PingPlace trên thanh menu để chọn vị trí hiển thị thông báo mong muốn.
 
-5. *(Tùy chọn)* Xóa file build tạm:
+5. *(Tùy chọn)* Chạy unit test hoặc xóa file build tạm:
 
    ```bash
+   make test
    make clean
    ```
 
