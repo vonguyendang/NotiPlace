@@ -851,13 +851,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       (
         {
           let b = NSButton()
-          b.title = "@WadeGrimridge"
+          b.title = "@vonguyendang"
           b.bezelStyle = .inline
           b.isBordered = false
           b.target = self
           b.action = #selector(openTwitter)
           b.attributedTitle = NSAttributedString(
-            string: "@WadeGrimridge",
+            string: "@vonguyendang",
             attributes: [
               .foregroundColor: NSColor.linkColor,
               .underlineStyle: NSUnderlineStyle.single.rawValue,
@@ -894,7 +894,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   }
 
   @objc private func openTwitter() {
-    NSWorkspace.shared.open(URL(string: "https://x.com/WadeGrimridge")!)
+    NSWorkspace.shared.open(URL(string: "https://github.com/vonguyendang/PingPlace")!)
   }
 
   // MARK: NSWindowDelegate

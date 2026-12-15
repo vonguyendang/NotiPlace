@@ -19,7 +19,7 @@
     <key>LSMinimumSystemVersion</key>
     <string>15.0</string>
     <key>NSHumanReadableCopyright</key>
-    <string>© 2026 Wade Grimridge. All rights reserved.</string>
+    <string>© 2026 Dang Vo (vonguyendang). Based on PingPlace by Wade Grimridge (GPL-3.0).</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSAccessibilityUsageDescription</key>
