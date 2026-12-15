@@ -237,6 +237,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   }
 
   private func requestAccessibilityIfNeeded() -> Bool {
+    if AXIsProcessTrusted() { return true }
+    let alert = NSAlert()
+    alert.messageText =
+      isVietnamese ? "Cần cấp quyền Accessibility" : "Accessibility Permission Required"
+    alert.informativeText =
+      isVietnamese
+      ? "PingPlace cần quyền Accessibility để di chuyển thông báo.\n\nLưu ý: Nếu bạn vừa cập nhật app và thấy công tắc PingPlace vẫn đang Bật, hãy chọn PingPlace → bấm dấu (-) ở góc dưới để xóa, rồi mở lại app và bật lại."
+      : "PingPlace needs Accessibility permission to reposition notifications.\n\nNote: If you just updated the app and PingPlace is already toggled ON, select PingPlace → click (-) to remove it, then relaunch and enable it again."
+    alert.addButton(withTitle: isVietnamese ? "Mở Cài đặt" : "Open Settings")
+    alert.runModal()
     let options =
       [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
     return AXIsProcessTrustedWithOptions(options)
