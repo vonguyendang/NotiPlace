@@ -508,7 +508,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
   private func setupStatusItem() {
     statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    if let btn = statusItem?.button, let icon = NSImage(named: "MenuBarIcon") {
+    if let btn = statusItem?.button,
+       let icon = NSImage(
+         systemSymbolName: "bell.and.waves.left.and.right.fill",
+         accessibilityDescription: "NotiPlace")
+    {
       icon.isTemplate = true
       icon.size = NSSize(width: 18, height: 18)
       btn.image = icon
