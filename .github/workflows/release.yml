@@ -15,6 +15,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set version from tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" src/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VERSION" src/Info.plist
+
       - name: Build PingPlace.app
         run: make build
 
