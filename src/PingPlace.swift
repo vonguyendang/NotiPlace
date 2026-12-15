@@ -36,7 +36,7 @@ private enum AppConstants {
     "AXNotificationCenterBanner", "AXNotificationCenterAlert",
     "AXNotificationCenterNotification", "AXNotificationCenterBannerWindow",
   ]
-  static let subsystem = "com.grimridge.PingPlace"
+  static let subsystem = "com.vonguyendang.PingPlace"
 }
 
 enum PaddingPreset: String, CaseIterable {
@@ -723,7 +723,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return
       }
 
-      let bundleID = Bundle.main.bundleIdentifier ?? "com.grimridge.PingPlace"
+      let bundleID = Bundle.main.bundleIdentifier ?? "com.vonguyendang.PingPlace"
       let script = """
         sleep 1
         rm -rf "\(currentApp.path)"

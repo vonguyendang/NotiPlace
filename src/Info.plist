@@ -5,7 +5,7 @@
     <key>CFBundleName</key>
     <string>PingPlace</string>
     <key>CFBundleIdentifier</key>
-    <string>com.grimridge.PingPlace</string>
+    <string>com.vonguyendang.PingPlace</string>
     <key>CFBundleVersion</key>
     <string>1.4.4</string>
     <key>CFBundleShortVersionString</key>
@@ -19,7 +19,7 @@
     <key>LSMinimumSystemVersion</key>
     <string>15.0</string>
     <key>NSHumanReadableCopyright</key>
-    <string>© 2026 Dang Vo (vonguyendang). Based on PingPlace by Wade Grimridge (GPL-3.0).</string>
+    <string>© 2026 Dang Vo (vonguyendang).</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSAccessibilityUsageDescription</key>
