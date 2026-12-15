@@ -524,14 +524,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
   private func buildMenu() -> NSMenu {
     let menu = NSMenu()
-    for pos in NotificationPosition.allCases {
+    for (index, pos) in NotificationPosition.allCases.enumerated() {
       let item = NSMenuItem(
-        title: pos.displayName, action: #selector(selectPosition(_:)), keyEquivalent: "")
+        title: pos.displayName, action: #selector(selectPosition(_:)),
+        keyEquivalent: "\(index + 1)")
       item.representedObject = pos
       item.state = pos == currentPosition ? .on : .off
       item.image = NSImage(systemSymbolName: symbolName(for: pos), accessibilityDescription: nil)
       menu.addItem(item)
     }
+    menu.addItem(.separator())
+    let testItem = NSMenuItem(
+      title: isVietnamese ? "Gửi thông báo thử" : "Test Notification",
+      action: #selector(sendTestNotification), keyEquivalent: "t")
+    testItem.image = NSImage(systemSymbolName: "bell.badge", accessibilityDescription: nil)
+    menu.addItem(testItem)
     menu.addItem(.separator())
     let loginItem = NSMenuItem(
       title: isVietnamese ? "Mở cùng macOS" : "Launch at Login",
@@ -587,6 +594,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     menu.addItem(
       NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q"))
     return menu
+  }
+
+  @objc private func sendTestNotification() {
+    let title = "PingPlace"
+    let body = isVietnamese ? "Thông báo thử nghiệm tại vị trí đã chọn." : "Test notification at selected position."
+    let task = Process()
+    task.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+    task.arguments = ["-e", "display notification \"\(body)\" with title \"\(title)\""]
+    try? task.run()
   }
 
   @objc private func selectPadding(_ sender: NSMenuItem) {
