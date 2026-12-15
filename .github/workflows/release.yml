@@ -1,0 +1,69 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set version from tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" src/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VERSION" src/Info.plist
+
+      - name: Build NotiPlace.app
+        run: make build
+
+      - name: Package NotiPlace.app.zip & NotiPlace.dmg
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent NotiPlace.app NotiPlace.app.zip
+          mkdir -p dmg_root
+          cp -R NotiPlace.app dmg_root/
+          ln -s /Applications dmg_root/Applications
+          hdiutil create -volname "NotiPlace" -srcfolder dmg_root -ov -format UDZO NotiPlace.dmg
+
+      - name: Generate release notes
+        run: |
+          PREV_TAG=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || echo "")
+          if [ -n "$PREV_TAG" ]; then
+            CHANGES=$(git log "${PREV_TAG}..${GITHUB_REF_NAME}" --pretty=format:"- %s (%h)" --no-merges)
+          else
+            CHANGES=$(git log -n 15 --pretty=format:"- %s (%h)" --no-merges)
+          fi
+          cat << EOF > release_notes.md
+          ## Có gì mới (Changelog)
+          ${CHANGES}
+
+          ## Tương thích
+          - **Hệ điều hành:** **macOS 15.0 (Sequoia)** trở lên (bao gồm macOS 15.x và macOS 26.x). *Không hỗ trợ macOS 14 Sonoma trở xuống.*
+          - **Thiết bị:** Universal Binary — chạy gốc (native) trên cả **Mac chip Intel (\`x86_64\`)** và **Mac chip Apple Silicon (\`arm64\` — M1, M2, M3, M4)**.
+
+          ## Nên tải file nào?
+          - **\`NotiPlace.dmg\`** *(Khuyên dùng cho người mới)*: Mở file \`.dmg\` và kéo **NotiPlace.app** vào thư mục **Applications**.
+          - **\`NotiPlace.app.zip\`**: Dành cho người dùng muốn giải nén trực tiếp hoặc dùng cho tính năng **Check for Updates…** tự động bên trong app.
+
+          ## Hướng dẫn cài đặt
+          1. Tải \`NotiPlace.dmg\` (hoặc \`NotiPlace.app.zip\`).
+          2. Đưa **NotiPlace.app** vào thư mục \`/Applications\`.
+          3. Mở app và cấp quyền **Accessibility** tại **System Settings → Privacy & Security → Accessibility**.
+          EOF
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            NotiPlace.dmg
+            NotiPlace.app.zip
+          body_path: release_notes.md
