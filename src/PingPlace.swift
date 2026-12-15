@@ -502,14 +502,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     menu.addItem(donate)
 
     menu.addItem(
-      NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: ""))
+      NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdatesMenu), keyEquivalent: ""))
     menu.addItem(NSMenuItem(title: "About", action: #selector(showAbout), keyEquivalent: ""))
     menu.addItem(
       NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: ""))
     return menu
   }
 
-  @objc private func checkForUpdates() {
+  @objc private func checkForUpdatesMenu() {
+    checkForUpdates(silent: false)
+  }
+
+  func checkForUpdates(silent: Bool = false) {
     let url = URL(string: "https://api.github.com/repos/vonguyendang/PingPlace/releases/latest")!
     var request = URLRequest(url: url)
     request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
@@ -518,14 +522,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       DispatchQueue.main.async {
         guard let self = self else { return }
         if let error = error {
-          self.showUpdateAlert(title: "Update Check Failed", message: error.localizedDescription)
+          if !silent {
+            self.showUpdateAlert(title: "Update Check Failed", message: error.localizedDescription)
+          }
           return
         }
         guard let data = data,
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let tagName = json["tag_name"] as? String
         else {
-          self.showUpdateAlert(title: "Update Check Failed", message: "Could not parse release info.")
+          if !silent {
+            self.showUpdateAlert(title: "Update Check Failed", message: "Could not parse release info.")
+          }
           return
         }
 
@@ -557,7 +565,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
               NSWorkspace.shared.open(downloadURL)
             }
           }
-        } else {
+        } else if !silent {
           self.showUpdateAlert(
             title: "You're Up to Date",
             message: "PingPlace v\(currentVersion) is the latest version.")
@@ -854,6 +862,7 @@ enum PingPlaceMain {
     let delegate = AppDelegate()
     app.delegate = delegate
     delegate.launch()
+    delegate.checkForUpdates(silent: true)
     app.run()
   }
 }
