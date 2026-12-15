@@ -630,7 +630,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   }
 
   func checkForUpdates(silent: Bool = false) {
-    let url = URL(string: "https://api.github.com/repos/vonguyendang/PingPlace/releases/latest")!
+    let url = URL(string: "https://api.github.com/repos/vonguyendang/NotiPlace/releases/latest")!
     var request = URLRequest(url: url)
     request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
 
@@ -663,7 +663,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
           let downloadURLString =
             (zipAsset?["browser_download_url"] as? String)
             ?? (json["html_url"] as? String)
-            ?? "https://github.com/vonguyendang/PingPlace/releases/latest"
+            ?? "https://github.com/vonguyendang/NotiPlace/releases/latest"
 
           let alert = NSAlert()
           alert.messageText = "Update Available: v\(latestVersion)"
@@ -922,7 +922,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   }
 
   @objc private func openTwitter() {
-    NSWorkspace.shared.open(URL(string: "https://github.com/vonguyendang/PingPlace")!)
+    NSWorkspace.shared.open(URL(string: "https://github.com/vonguyendang/NotiPlace")!)
   }
 
   // MARK: NSWindowDelegate
