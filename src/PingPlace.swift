@@ -697,10 +697,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return
       }
 
+      let bundleID = Bundle.main.bundleIdentifier ?? "com.grimridge.PingPlace"
       let script = """
         sleep 1
         rm -rf "\(currentApp.path)"
         mv "\(newApp.path)" "\(currentApp.path)"
+        /usr/bin/tccutil reset Accessibility "\(bundleID)" >/dev/null 2>&1 || true
         open "\(currentApp.path)"
         rm -rf "\(workDir.path)"
         """
