@@ -864,8 +864,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
       (
         {
-          let f = NSTextField(labelWithString: "Version \(version)")
+          let f = NSTextField(labelWithString: "Version \(version) (Universal)")
           f.alignment = .center
+          f.textColor = .secondaryLabelColor
+          f.font = .systemFont(ofSize: 12)
           return f
         }(),
         NSRect(x: horizontalPadding, y: versionY, width: contentWidth, height: lineHeight)
@@ -873,8 +875,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
       (
         {
-          let f = NSTextField(labelWithString: "Made with <3")
+          let f = NSTextField(
+            labelWithString: isVietnamese ? "Phát triển bởi Dang Vo" : "Developed by Dang Vo")
           f.alignment = .center
+          f.font = .systemFont(ofSize: 12, weight: .medium)
           return f
         }(),
         NSRect(x: horizontalPadding, y: subtitleY, width: contentWidth, height: lineHeight)
